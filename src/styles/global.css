@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  --font-fira: 'Fira Code', monospace;
+  
+  --color-main: #020618;
+  --color-text: #F8FAFC;
+  --color-secondary: #0F172B;
+  
+  --font-size-1: 14px;
+  --font-size-2: 16px;
+  --font-size-3: 18px;
+  --font-size-4: 20px;
+  --font-size-5: 24px;
+  --font-size-6: 30px;
+  --font-size-7: 36px;
+  --font-size-8: 48px;
+  --font-size-9: 60px;
+}
+
+@layer base {
+
+  body {
+    @apply bg-main text-text antialiased;
+  }
+  
+  h1 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-9);
+    font-weight: 700;
+  }
+  h2 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-8);
+    font-weight: 700;
+  }
+  h3 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-7);
+    font-weight: 700;
+  }
+  h4 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-6);
+    font-weight: 700;
+  }
+  h5 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-5);
+    font-weight: 700;
+  }
+  h6 {
+    font-family: theme(--font-fira);
+    font-size: theme(--font-size-4);
+    font-weight: 700;
+  }
+}
