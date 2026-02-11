@@ -1,0 +1,161 @@
+---
+const currentPath = Astro.url.pathname;
+
+type SidebarItem = {
+	label: string;
+	icon: string;
+	href?: string;
+};
+
+type SidebarLink = {
+	category: string;
+	icon: string;
+	items: SidebarItem[];
+};
+
+const sidebarLinks: SidebarLink[] = [
+	{ 
+		category: 'personal-info',
+		icon: 'ri-user-line',
+		items: [
+			{ label: 'bio', icon: 'ri-file-text-line' },
+			{ label: 'skills', icon: 'ri-code-line' },
+			{ label: 'education', icon: 'ri-graduation-cap-line' },
+		]
+	},
+	{ 
+		category: 'contacts',
+		icon: 'ri-mail-line',
+		items: [
+			{ label: 'email', icon: 'ri-mail-line', href: 'mailto:your@email.com' },
+			{ label: 'github', icon: 'ri-github-line', href: 'https://github.com' },
+			{ label: 'linkedin', icon: 'ri-linkedin-line', href: 'https://linkedin.com' },
+		]
+	}
+];
+---
+
+<aside class="w-64 bg-primary hidden lg:block">
+	<div class="p-6 space-y-6">
+		{sidebarLinks.map(section => (
+			<div class="space-y-3">
+				<div class="flex items-center gap-2 text-white font-semibold">
+					<i class={section.icon}></i>
+					<span class="text-sm">{section.category}</span>
+				</div>
+				
+				<ul class="ml-4 space-y-2">
+					{section.items.map(item => (
+						<li>
+							{'href' in item && item.href ? (
+								<a 
+									href={item.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="link-hover flex items-center gap-2 text-sm"
+								>
+									<i class={item.icon}></i>
+									{item.label}
+								</a>
+							) : (
+								<button 
+									class="link-hover flex items-center gap-2 text-sm w-full text-left"
+								>
+									<i class={item.icon}></i>
+									{item.label}
+								</button>
+							)}
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+	</div>
+</aside>
+
+<!-- Mobile Sidebar Toggle -->
+<div class="lg:hidden fixed bottom-6 right-6 z-50">
+	<button 
+		id="sidebar-toggle"
+		class="btn-circle btn-primary"
+		aria-label="Toggle sidebar"
+	>
+		<i class="ri-menu-line text-xl"></i>
+	</button>
+</div>
+
+<!-- Mobile Sidebar Overlay -->
+<div 
+	id="sidebar-overlay" 
+	class="lg:hidden fixed inset-0 bg-black/50 z-40 hidden"
+></div>
+
+<!-- Mobile Sidebar -->
+<aside 
+	id="mobile-sidebar"
+	class="lg:hidden fixed left-0 top-0 bottom-0 w-64 bg-primary z-50 transform -translate-x-full transition-transform duration-300"
+>
+	<div class="p-6 space-y-6">
+		<div class="flex justify-between items-center mb-4">
+			<span class="text-white font-semibold">Menu</span>
+			<button id="sidebar-close" class="text-gray-300 hover:text-accent-cyan">
+				<i class="ri-close-line text-2xl"></i>
+			</button>
+		</div>
+		
+		{sidebarLinks.map(section => (
+			<div class="space-y-3">
+				<div class="flex items-center gap-2 text-white font-semibold">
+					<i class={section.icon}></i>
+					<span class="text-sm">{section.category}</span>
+				</div>
+				
+				<ul class="ml-4 space-y-2">
+					{section.items.map(item => (
+						<li>
+							{'href' in item && item.href ? (
+								<a 
+									href={item.href}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="link-hover flex items-center gap-2 text-sm"
+								>
+									<i class={item.icon}></i>
+									{item.label}
+								</a>
+							) : (
+								<button 
+									class="link-hover flex items-center gap-2 text-sm w-full text-left"
+								>
+									<i class={item.icon}></i>
+									{item.label}
+								</button>
+							)}
+						</li>
+					))}
+				</ul>
+			</div>
+		))}
+	</div>
+</aside>
+
+<script>
+	const sidebarToggle = document.getElementById('sidebar-toggle');
+	const sidebarClose = document.getElementById('sidebar-close');
+	const sidebarOverlay = document.getElementById('sidebar-overlay');
+	const mobileSidebar = document.getElementById('mobile-sidebar');
+	
+	function openSidebar() {
+		mobileSidebar?.classList.remove('-translate-x-full');
+		sidebarOverlay?.classList.remove('hidden');
+	}
+	
+	function closeSidebar() {
+		mobileSidebar?.classList.add('-translate-x-full');
+		sidebarOverlay?.classList.add('hidden');
+	}
+	
+	sidebarToggle?.addEventListener('click', openSidebar);
+	sidebarClose?.addEventListener('click', closeSidebar);
+	sidebarOverlay?.addEventListener('click', closeSidebar);
+</script>
