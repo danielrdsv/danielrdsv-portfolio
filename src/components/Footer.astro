@@ -1,0 +1,36 @@
+---
+const socialLinks = [
+	{ icon: 'ri-github-line', href: 'https://github.com', label: 'GitHub' },
+	{ icon: 'ri-linkedin-line', href: 'https://linkedin.com', label: 'LinkedIn' },
+	{ icon: 'ri-twitter-x-line', href: 'https://twitter.com', label: 'Twitter' },
+];
+
+const currentYear = new Date().getFullYear();
+---
+
+<footer class="bg-primary">
+	<div class="site-container py-6">
+		<div class="flex flex-col md:flex-row justify-between items-center gap-4">
+			<!-- Social Links -->
+			<div class="flex items-center gap-4">
+				<span class="text-sm text-gray-400">find me in:</span>
+				{socialLinks.map(link => (
+					<a 
+						href={link.href}
+						target="_blank"
+						rel="noopener noreferrer"
+						class="link-hover text-xl"
+						aria-label={link.label}
+					>
+						<i class={link.icon}></i>
+					</a>
+				))}
+			</div>
+			
+			<!-- Copyright -->
+			<div class="text-sm text-gray-400">
+				<span>© {currentYear} daniel-radoslavov</span>
+			</div>
+		</div>
+	</div>
+</footer>

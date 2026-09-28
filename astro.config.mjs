@@ -5,5 +5,5 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
     // Disable the dev toolbar during local development.
     // This keeps the toolbar off when running the dev server.
-    devToolbar: { enabled: false },
+    devToolbar: { enabled: true },
 });

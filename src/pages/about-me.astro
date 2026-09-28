@@ -1,0 +1,118 @@
+---
+import LayoutWithSidebar from '../layouts/LayoutWithSidebar.astro';
+---
+
+<LayoutWithSidebar title="About Me | Portfolio" description="Learn more about me">
+	<div class="space-y-8">
+		<!-- Page Header -->
+		<div class="pb-4">
+			<h1 class="text-4xl font-bold text-white">_about-me</h1>
+			<p class="text-gray-400 mt-2">// Get to know me better</p>
+		</div>
+		
+		<!-- Bio Section -->
+		<section class="space-y-4">
+			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
+				<i class="ri-file-text-line"></i>
+				Bio
+			</h2>
+			<div class="card space-y-3">
+				<p class="text-gray-300 leading-relaxed">
+					Hello! I'm a passionate full-stack developer with a love for creating 
+					beautiful and functional web applications. I specialize in modern web 
+					technologies and enjoy solving complex problems.
+				</p>
+				<p class="text-gray-300 leading-relaxed">
+					When I'm not coding, you can find me exploring new technologies, 
+					contributing to open source, or sharing knowledge with the developer community.
+				</p>
+			</div>
+		</section>
+		
+		<!-- Skills Section -->
+		<section class="space-y-4">
+			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
+				<i class="ri-code-line"></i>
+				Skills
+			</h2>
+			<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+				<!-- Frontend -->
+				<div class="card">
+					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Frontend</h3>
+					<ul class="space-y-2">
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							React / Next.js
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							TypeScript
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							Tailwind CSS
+						</li>
+					</ul>
+				</div>
+				
+				<!-- Backend -->
+				<div class="card">
+					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Backend</h3>
+					<ul class="space-y-2">
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							Node.js / Express
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							Python / Django
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							PostgreSQL / MongoDB
+						</li>
+					</ul>
+				</div>
+				
+				<!-- Tools -->
+				<div class="card">
+					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Tools & DevOps</h3>
+					<ul class="space-y-2">
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							Git / GitHub
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							Docker
+						</li>
+						<li class="flex items-center gap-2 text-gray-300">
+							<i class="ri-checkbox-circle-line text-accent-purple"></i>
+							AWS / Vercel
+						</li>
+					</ul>
+				</div>
+			</div>
+		</section>
+		
+		<!-- Education Section -->
+		<section class="space-y-4">
+			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
+				<i class="ri-graduation-cap-line"></i>
+				Education
+			</h2>
+			<div class="space-y-4">
+				<div class="card">
+					<div class="flex items-start justify-between mb-2">
+						<h3 class="text-lg font-semibold text-white">Computer Science Degree</h3>
+						<span class="text-sm text-gray-400">2018 - 2022</span>
+					</div>
+					<p class="text-accent-cyan mb-2">University Name</p>
+					<p class="text-gray-300 text-sm">
+						Focused on software engineering, algorithms, and web development.
+					</p>
+				</div>
+			</div>
+		</section>
+	</div>
+</LayoutWithSidebar>
