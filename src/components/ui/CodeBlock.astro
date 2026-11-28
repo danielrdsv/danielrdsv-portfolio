@@ -1,0 +1,17 @@
+---
+interface Props {
+	lines: string[];
+	class?: string;
+}
+
+const { lines, class: className } = Astro.props;
+---
+
+<ol class:list={['leading-relaxed', className]}>
+	{lines.map((line, index) => (
+		<li class="grid grid-cols-[3rem_1fr]">
+			<span aria-hidden="true" class="pr-6 text-right text-subtle select-none">{index + 1}</span>
+			<code class="whitespace-pre-wrap break-words" set:html={line || '&nbsp;'} />
+		</li>
+	))}
+</ol>

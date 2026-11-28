@@ -1,100 +1,74 @@
 @import "tailwindcss";
 
 @theme {
-  --font-fira: "Fira Code", monospace;
-  --font-mono: "Fira Code", monospace;
+  --font-sans: "Fira Code", ui-monospace, monospace;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 
-  --color-main: #020618;
-  --color-text: #f8fafc;
-  --color-secondary: #0f172b;
+  --color-page: #020618;
+  --color-surface: #0f172b;
+  --color-deep: #0a1122;
+  --color-line: #1d293d;
+  --color-muted: #90a1b9;
+  --color-subtle: #778ba5;
+  --color-control: #1d293d;
+  --color-control-hover: #314158;
 
-  --color-primary: #314158;
-  --color-primary-dark: #0f172b;
-  --color-accent-purple: #9580ff;
-  --color-accent-cyan: #00d9ff;
-
-  --font-size-1: 14px;
-  --font-size-2: 16px;
-  --font-size-3: 18px;
-  --font-size-4: 20px;
-  --font-size-5: 24px;
-  --font-size-6: 30px;
-  --font-size-7: 36px;
-  --font-size-8: 48px;
-  --font-size-9: 60px;
+  --color-orange: #fea55f;
+  --color-green: #43d9ad;
+  --color-indigo: #847dff;
+  --color-indigo-deep: #4d5bce;
+  --color-salmon: #e99287;
 }
 
 @layer base {
+  html,
   body {
-    @apply bg-primary-dark text-gray-100 font-mono antialiased;
+    @apply h-full;
   }
 
-  h1 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-9);
-    font-weight: 700;
-  }
-  h2 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-8);
-    font-weight: 700;
-  }
-  h3 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-7);
-    font-weight: 700;
-  }
-  h4 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-6);
-    font-weight: 700;
-  }
-  h5 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-5);
-    font-weight: 700;
-  }
-  h6 {
-    font-family: theme(--font-fira);
-    font-size: theme(--font-size-4);
-    font-weight: 700;
+  body {
+    @apply bg-page text-muted font-mono text-sm antialiased;
   }
 
-  .site-container {
-    @apply container mx-auto px-6 max-w-6xl;
+  ::selection {
+    @apply bg-indigo/40 text-white;
   }
 
-  .card {
-    @apply bg-primary border border-accent-purple/30 rounded-lg p-6 transition-all duration-300;
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo;
   }
 
-  .btn-primary {
-    @apply inline-flex items-center gap-2 px-4 py-2 bg-accent-purple text-white rounded hover:bg-accent-purple/80 transition-colors duration-200;
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-control px-3.5 py-2.5 text-sm text-white transition-colors duration-200 hover:bg-control-hover disabled:cursor-not-allowed disabled:opacity-50;
   }
 
-  .btn-circle {
-    @apply inline-flex items-center justify-center w-12 h-12 rounded-full shadow-lg;
+  .field {
+    @apply w-full rounded-lg border border-subtle bg-deep px-4 py-2.5 text-muted placeholder:text-subtle transition duration-200 outline-none hover:border-muted focus:border-muted focus:shadow-[0_0_0_2px_rgba(97,95,255,0.25)];
   }
 
-  .link-hover {
-    @apply text-gray-300 hover:text-accent-cyan transition-colors duration-200;
+  .field[aria-invalid="true"] {
+    @apply border-salmon bg-salmon/5;
   }
 
-  .gradient-border {
-    position: relative;
+  .tab {
+    @apply flex h-full items-center gap-10 border-r border-line px-4 text-muted;
   }
+}
 
-  .gradient-border::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 2px;
-    background: linear-gradient(135deg, #9580ff, #00d9ff);
-    -webkit-mask:
-      linear-gradient(#fff 0 0) content-box,
-      linear-gradient(#fff 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+/* Keep link transitions consistent when an anchor also uses transition utilities. */
+a[href] {
+  transition: all 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a[href] {
+    transition: none;
   }
 }

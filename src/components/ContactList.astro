@@ -1,0 +1,25 @@
+---
+import { site } from '../data/site';
+
+const contacts = [
+	{ icon: 'ri-mail-fill', label: site.email, href: `mailto:${site.email}` },
+	{ icon: 'ri-phone-fill', label: site.phone, href: `tel:${site.phone.replace(/\s/g, '')}` },
+];
+---
+
+<ul class="space-y-2 px-3">
+	{contacts.map((contact) => (
+		<li>
+			<a
+				href={contact.href}
+				class:list={[
+					'flex items-center gap-2.5 whitespace-nowrap transition-colors hover:text-white',
+					contact.href.startsWith('mailto:') && 'text-[13px]',
+				]}
+			>
+				<i class={`${contact.icon} shrink-0`}></i>
+				{contact.label}
+			</a>
+		</li>
+	))}
+</ul>

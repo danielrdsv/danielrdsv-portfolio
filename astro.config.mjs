@@ -1,9 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// https://astro.build/config
+const siteUrl = process.env.SITE_URL;
+const site = siteUrl ? new URL(siteUrl) : undefined;
+
+if (site && (site.protocol !== 'https:' || site.href !== `${site.origin}/`)) {
+    throw new Error('SITE_URL must be an HTTPS origin, for example https://example.com.');
+}
+
 export default defineConfig({
-    // Disable the dev toolbar during local development.
-    // This keeps the toolbar off when running the dev server.
-    devToolbar: { enabled: true },
+    site: site?.origin,
+    trailingSlash: 'ignore',
+    devToolbar: { enabled: false },
 });

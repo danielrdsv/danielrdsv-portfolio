@@ -1,93 +1,86 @@
 ---
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
-
-const codeSnippet = `<span class="text-purple-400">const</span> <span class="text-accent-cyan">skills</span> <span class="text-gray-400">=</span> {
-  <span class="text-accent-purple">frontend</span>: [
-    <span class="text-green-400">'React'</span>,
-    <span class="text-green-400">'TypeScript'</span>,
-    <span class="text-green-400">'Tailwind'</span>
-  ],
-  <span class="text-accent-purple">backend</span>: [
-    <span class="text-green-400">'Node.js'</span>,
-    <span class="text-green-400">'Python'</span>,
-    <span class="text-green-400">'PostgreSQL'</span>
-  ],
-  <span class="text-accent-purple">tools</span>: [
-    <span class="text-green-400">'Git'</span>,
-    <span class="text-green-400">'Docker'</span>,
-    <span class="text-green-400">'AWS'</span>
-  ]
-};`;
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 ---
 
 <BaseLayout
-  title="Hello | Portfolio"
-  description="Welcome to my developer portfolio"
+	title={`${site.name} | ${site.role}`}
+	description={`${site.name} is a frontend developer in Plovdiv, Bulgaria, building responsive interfaces with React and TypeScript, with experience in Next.js and PostgreSQL.`}
 >
-  <div class="flex flex-col h-full">
-    <Header />
+	<section class="relative flex flex-1 flex-col overflow-x-hidden lg:overflow-y-auto">
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+			<div class="absolute top-[8%] right-[18%] size-[420px] rounded-full bg-green/35 blur-[120px]"></div>
+			<div class="absolute right-[2%] bottom-[2%] size-[420px] rounded-full bg-indigo-deep/45 blur-[120px]"></div>
+		</div>
 
-    <main class="flex-1 flex items-center justify-center">
-            <div class="site-container py-16">
-        <div class="grid md:grid-cols-2 gap-12 items-center">
-          <!-- Text Content -->
-          <div class="space-y-6">
-            <div class="space-y-2">
-              <p class="text-gray-400 text-lg">Hi all. I am</p>
-              <h1 class="text-5xl md:text-6xl font-bold text-white">
-                Daniel Radoslavov
-              </h1>
-              <h2 class="text-2xl md:text-3xl text-accent-purple">
-                &gt; Full-stack developer
-              </h2>
-            </div>
+		<div class="relative mx-auto my-auto w-full max-w-6xl px-7 py-12 lg:px-12 lg:py-6">
+			<div>
+				<p class="relative text-lg text-white"><span data-intro-line>Hi all. I am</span></p>
+				<h1 class="relative mt-2 text-4xl leading-tight wrap-anywhere text-white sm:text-5xl xl:text-6xl">
+					<span data-intro-line>{site.name}</span>
+				</h1>
+				<p class="relative mt-2 text-xl text-green md:text-2xl lg:text-indigo xl:text-3xl">
+					<span data-intro-line>&gt; {site.role}<span aria-hidden="true" class="ml-1 inline-block w-3 bg-current align-middle">&nbsp;</span></span>
+				</p>
 
-            <div class="space-y-4">
-              <p class="text-gray-400 leading-relaxed">
-                // complete the game to continue
-              </p>
-              <p class="text-gray-400 leading-relaxed">
-                // you can also see it on my Github page
-              </p>
-              <div class="flex items-center gap-2 text-accent-cyan">
-                <span class="text-purple-400">const</span>
-                <span class="text-accent-purple">githubLink</span>
-                <span class="text-gray-400">=</span>
-                <a
-                  href="https://github.com/yourusername"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link-hover underline"
-                >
-                  "https://github.com/yourusername"
-                </a>
-              </div>
-            </div>
-
-            <div class="flex gap-4 pt-4">
-              <a href="/about-me" class="btn-primary"> Explore About Me </a>
-              <a
-                href="/projects"
-                class="px-4 py-2 text-accent-purple rounded hover:bg-accent-purple/10 transition-colors duration-200"
-              >
-                View Projects
-              </a>
-            </div>
-          </div>
-
-          <!-- Visual Element / Code Snippet -->
-          <div class="hidden md:block">
-            <div class="card gradient-border">
-              <pre
-                class="text-sm"><code class="text-gray-300" set:html={codeSnippet} /></pre>
-            </div>
-          </div>
-        </div>
-      </div>
-    </main>
-
-    <Footer />
-  </div>
+				<div class="mt-16 space-y-2.5 lg:mt-12 xl:mt-20">
+					<p>// find my profile on Github:</p>
+					<p class="break-words">
+						<span class="text-indigo">const</span>
+						<span class="text-green">githubLink</span>
+						<span class="text-white">=</span>
+						<a
+							href={site.github.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-salmon underline underline-offset-4 transition-colors hover:text-white"
+						>
+							"{site.github.url}"
+						</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
 </BaseLayout>
+
+<script>
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (!reducedMotion.matches) {
+		const characterDelay = 35;
+		const linePause = 140;
+		let nextLineStart = 0;
+		const lines = [...document.querySelectorAll<HTMLElement>('[data-intro-line]')].map((source) => {
+			const characters = Array.from((source.textContent ?? '').trim());
+			const start = nextLineStart;
+			nextLineStart += characters.length * characterDelay + linePause;
+
+			const preview = document.createElement('span');
+			preview.className = 'pointer-events-none absolute inset-0 select-none';
+			preview.setAttribute('aria-hidden', 'true');
+			source.after(preview);
+			source.classList.add('opacity-0');
+			return { source, preview, characters, start };
+		});
+
+		const startedAt = performance.now();
+		const type = (now: number) => {
+			let pending = false;
+			for (const { source, preview, characters, start } of lines) {
+				if (!preview.isConnected) continue;
+				const count = Math.max(0, Math.floor((now - startedAt - start) / characterDelay) + 1);
+				if (count >= characters.length || reducedMotion.matches) {
+					source.classList.remove('opacity-0');
+					preview.remove();
+				} else {
+					const text = characters.slice(0, count).join('');
+					if (preview.textContent !== text) preview.textContent = text;
+					pending = true;
+				}
+			}
+			if (pending) requestAnimationFrame(type);
+		};
+		requestAnimationFrame(type);
+	}
+</script>

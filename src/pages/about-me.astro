@@ -1,118 +1,183 @@
 ---
-import LayoutWithSidebar from '../layouts/LayoutWithSidebar.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SidebarSection from '../components/ui/SidebarSection.astro';
+import TabBar from '../components/ui/TabBar.astro';
+import CodeBlock from '../components/ui/CodeBlock.astro';
+import ContactList from '../components/ContactList.astro';
+import { aboutCategories, defaultCategory, defaultDoc } from '../data/about';
+import { site } from '../data/site';
+import { docComment, escapeHtml } from '../lib/code';
+
+const panels = aboutCategories.flatMap((category) =>
+	category.docs.flatMap((doc) => [doc, ...(doc.files ?? [])].map((item) => ({ ...item, category: category.id }))),
+);
 ---
 
-<LayoutWithSidebar title="About Me | Portfolio" description="Learn more about me">
-	<div class="space-y-8">
-		<!-- Page Header -->
-		<div class="pb-4">
-			<h1 class="text-4xl font-bold text-white">_about-me</h1>
-			<p class="text-gray-400 mt-2">// Get to know me better</p>
+<BaseLayout
+	title={`About ${site.name} | Frontend Developer`}
+	description={`Learn about ${site.name}'s frontend experience at Viscomp, his work with React and TypeScript, and his studies at Plovdiv University.`}
+	profile
+>
+	<div data-about class="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
+		<nav aria-label="About sections" class="hidden w-16 shrink-0 flex-col items-center gap-7 border-r border-line py-5 lg:flex">
+			{aboutCategories.map((category) => (
+				<button
+					type="button"
+					data-category-button={category.id}
+					aria-label={category.label}
+					aria-pressed={String(category.id === defaultCategory)}
+					class="text-2xl text-subtle transition-colors hover:text-muted aria-pressed:text-white"
+				>
+					<i class={category.icon}></i>
+				</button>
+			))}
+		</nav>
+
+		<aside class="shrink-0 border-line lg:w-72 lg:overflow-y-auto lg:border-r">
+			<h1 class="px-7 py-6 text-white lg:sr-only">About me</h1>
+
+			{aboutCategories.map((category) => (
+				<SidebarSection
+					title={category.label}
+					data-category={category.id}
+					data-inactive={category.id === defaultCategory ? undefined : ''}
+					class="lg:data-[inactive]:hidden"
+				>
+					<ul class="space-y-2 px-3">
+						{category.docs.map((doc) => (
+							<li data-folder>
+								<button
+									type="button"
+									data-doc-link={doc.id}
+									aria-expanded={doc.files ? 'false' : undefined}
+									aria-current={doc.id === defaultDoc ? 'true' : undefined}
+									class="group/item flex w-full items-center gap-2 text-left transition-colors hover:text-white aria-[current=true]:text-white"
+								>
+									<i
+										class:list={[
+											'ri-arrow-right-s-line transition-transform',
+											doc.files ? 'group-aria-expanded/item:rotate-90' : 'group-aria-[current=true]/item:rotate-90',
+										]}
+									></i>
+									<i class={`ri-folder-3-fill ${doc.color}`}></i>
+									{doc.label}
+								</button>
+								{doc.files && (
+									<ul data-files hidden class="mt-2 space-y-2 pl-6">
+										{doc.files.map((file) => (
+											<li>
+												<button
+													type="button"
+													data-doc-link={file.id}
+													class="flex w-full items-center gap-2 text-left transition-colors hover:text-white aria-[current=true]:text-white"
+												>
+													<i class="ri-markdown-fill"></i>
+													{file.label}
+												</button>
+											</li>
+										))}
+									</ul>
+								)}
+							</li>
+						))}
+					</ul>
+				</SidebarSection>
+			))}
+
+			<SidebarSection title="contacts">
+				<ContactList />
+			</SidebarSection>
+		</aside>
+
+		<div class="flex min-w-0 flex-1 flex-col lg:min-h-0">
+			<TabBar>
+				<div data-tab class="tab">
+					<span data-tab-label>{defaultDoc}</span>
+					<button type="button" data-tab-close aria-label="Close tab" class="transition-colors hover:text-white">
+						<i class="ri-close-line"></i>
+					</button>
+				</div>
+			</TabBar>
+
+			<div class="flex-1 lg:overflow-y-auto">
+				<section class="px-7 py-6 lg:px-10">
+					{panels.map((panel) => (
+						<article data-doc={panel.id} data-label={panel.label} hidden={panel.id !== defaultDoc}>
+							<p class="mb-4 lg:hidden">
+								<span class="text-white">// {panel.category}</span> / {panel.label}
+							</p>
+							<CodeBlock
+								lines={docComment(panel.label, panel.body).map(escapeHtml)}
+								class="hidden max-w-2xl lg:block"
+							/>
+							<div class="space-y-4 leading-relaxed lg:hidden">
+								{panel.body.split('\n\n').map((paragraph) => <p>{paragraph}</p>)}
+							</div>
+						</article>
+					))}
+					<p data-doc-empty hidden class="text-subtle">// select a file from the explorer</p>
+				</section>
+			</div>
 		</div>
-		
-		<!-- Bio Section -->
-		<section class="space-y-4">
-			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
-				<i class="ri-file-text-line"></i>
-				Bio
-			</h2>
-			<div class="card space-y-3">
-				<p class="text-gray-300 leading-relaxed">
-					Hello! I'm a passionate full-stack developer with a love for creating 
-					beautiful and functional web applications. I specialize in modern web 
-					technologies and enjoy solving complex problems.
-				</p>
-				<p class="text-gray-300 leading-relaxed">
-					When I'm not coding, you can find me exploring new technologies, 
-					contributing to open source, or sharing knowledge with the developer community.
-				</p>
-			</div>
-		</section>
-		
-		<!-- Skills Section -->
-		<section class="space-y-4">
-			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
-				<i class="ri-code-line"></i>
-				Skills
-			</h2>
-			<div class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-				<!-- Frontend -->
-				<div class="card">
-					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Frontend</h3>
-					<ul class="space-y-2">
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							React / Next.js
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							TypeScript
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							Tailwind CSS
-						</li>
-					</ul>
-				</div>
-				
-				<!-- Backend -->
-				<div class="card">
-					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Backend</h3>
-					<ul class="space-y-2">
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							Node.js / Express
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							Python / Django
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							PostgreSQL / MongoDB
-						</li>
-					</ul>
-				</div>
-				
-				<!-- Tools -->
-				<div class="card">
-					<h3 class="text-lg font-semibold text-accent-cyan mb-3">Tools & DevOps</h3>
-					<ul class="space-y-2">
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							Git / GitHub
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							Docker
-						</li>
-						<li class="flex items-center gap-2 text-gray-300">
-							<i class="ri-checkbox-circle-line text-accent-purple"></i>
-							AWS / Vercel
-						</li>
-					</ul>
-				</div>
-			</div>
-		</section>
-		
-		<!-- Education Section -->
-		<section class="space-y-4">
-			<h2 class="text-2xl font-semibold text-accent-purple flex items-center gap-2">
-				<i class="ri-graduation-cap-line"></i>
-				Education
-			</h2>
-			<div class="space-y-4">
-				<div class="card">
-					<div class="flex items-start justify-between mb-2">
-						<h3 class="text-lg font-semibold text-white">Computer Science Degree</h3>
-						<span class="text-sm text-gray-400">2018 - 2022</span>
-					</div>
-					<p class="text-accent-cyan mb-2">University Name</p>
-					<p class="text-gray-300 text-sm">
-						Focused on software engineering, algorithms, and web development.
-					</p>
-				</div>
-			</div>
-		</section>
 	</div>
-</LayoutWithSidebar>
+</BaseLayout>
+
+<script>
+	const root = document.querySelector<HTMLElement>('[data-about]');
+
+	if (root) {
+		const panels = [...root.querySelectorAll<HTMLElement>('[data-doc]')];
+		const links = [...root.querySelectorAll<HTMLButtonElement>('[data-doc-link]')];
+		const tab = root.querySelector<HTMLElement>('[data-tab]');
+		const tabLabel = root.querySelector<HTMLElement>('[data-tab-label]');
+		const empty = root.querySelector<HTMLElement>('[data-doc-empty]');
+
+		const selectDoc = (id: string | null) => {
+			panels.forEach((panel) => (panel.hidden = panel.dataset.doc !== id));
+			links.forEach((link) => {
+				if (link.dataset.docLink === id) link.setAttribute('aria-current', 'true');
+				else link.removeAttribute('aria-current');
+			});
+			const active = panels.find((panel) => panel.dataset.doc === id);
+			if (tabLabel && active) tabLabel.textContent = active.dataset.label ?? '';
+			tab?.classList.toggle('invisible', !active);
+			if (empty) empty.hidden = Boolean(active);
+		};
+
+		const selectCategory = (id: string) => {
+			root.querySelectorAll<HTMLButtonElement>('[data-category-button]').forEach((button) => {
+				button.setAttribute('aria-pressed', String(button.dataset.categoryButton === id));
+			});
+			root.querySelectorAll<HTMLElement>('[data-category]').forEach((group) => {
+				group.toggleAttribute('data-inactive', group.dataset.category !== id);
+			});
+			const first = root.querySelector<HTMLElement>(`[data-category="${id}"] [data-doc-link]`);
+			selectDoc(first?.dataset.docLink ?? null);
+		};
+
+		root.querySelectorAll<HTMLButtonElement>('[data-category-button]').forEach((button) => {
+			button.addEventListener('click', () => selectCategory(button.dataset.categoryButton ?? ''));
+		});
+
+		links.forEach((link) => {
+			link.addEventListener('click', () => {
+				const files = link.closest('[data-folder]')?.querySelector<HTMLElement>('[data-files]');
+				if (files && link.hasAttribute('aria-expanded')) {
+					const expanded = link.getAttribute('aria-expanded') !== 'true';
+					link.setAttribute('aria-expanded', String(expanded));
+					files.hidden = !expanded;
+				}
+				selectDoc(link.dataset.docLink ?? null);
+			});
+		});
+
+		root.querySelector('[data-tab-close]')?.addEventListener('click', () => {
+			const selected = links.find((link) => link.getAttribute('aria-current') === 'true');
+			selectDoc(null);
+			const summary = selected?.closest('details')?.querySelector('summary');
+			const categoryButton = root.querySelector<HTMLButtonElement>('[data-category-button][aria-pressed="true"]');
+			const focusTarget = [selected, summary, categoryButton].find((element) => element?.getClientRects().length);
+			focusTarget?.focus();
+		});
+	}
+</script>

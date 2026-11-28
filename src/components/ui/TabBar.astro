@@ -1,0 +1,11 @@
+---
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<div class:list={['hidden h-10 shrink-0 border-b border-line lg:flex', className]}>
+	<slot />
+</div>
