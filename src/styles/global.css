@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Fira Code", ui-monospace, monospace;
+  --font-mono: "Fira Code", ui-monospace, monospace;
+
+  --color-page: #020618;
+  --color-surface: #0f172b;
+  --color-deep: #0a1122;
+  --color-line: #1d293d;
+  --color-muted: #90a1b9;
+  --color-subtle: #778ba5;
+  --color-control: #1d293d;
+  --color-control-hover: #314158;
+
+  --color-orange: #fea55f;
+  --color-green: #43d9ad;
+  --color-indigo: #847dff;
+  --color-indigo-deep: #4d5bce;
+  --color-salmon: #e99287;
+}
+
+@layer base {
+  html,
+  body {
+    @apply h-full;
+  }
+
+  body {
+    @apply bg-page text-muted font-mono text-sm antialiased;
+  }
+
+  ::selection {
+    @apply bg-indigo/40 text-white;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo;
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-line) transparent;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-control px-3.5 py-2.5 text-sm text-white transition-colors duration-200 hover:bg-control-hover disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .field {
+    @apply w-full rounded-lg border border-subtle bg-deep px-4 py-2.5 text-muted placeholder:text-subtle transition duration-200 outline-none hover:border-muted focus:border-muted focus:shadow-[0_0_0_2px_rgba(97,95,255,0.25)];
+  }
+
+  .field[aria-invalid="true"] {
+    @apply border-salmon bg-salmon/5;
+  }
+
+  .tab {
+    @apply flex h-full items-center gap-10 border-r border-line px-4 text-muted;
+  }
+}
+
+/* Keep link transitions consistent when an anchor also uses transition utilities. */
+a[href] {
+  transition: all 0.3s ease-in-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  a[href] {
+    transition: none;
+  }
+}

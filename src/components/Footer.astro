@@ -1,0 +1,30 @@
+---
+import { site, socialLinks } from '../data/site';
+---
+
+<footer class="flex h-12 shrink-0 border-t border-line">
+	<span class="flex items-center border-r border-line px-5 lg:px-6">find me in:</span>
+
+	{socialLinks.map((link) => (
+		<a
+			href={link.href}
+			target="_blank"
+			rel="noopener noreferrer"
+			aria-label={link.label}
+			class="flex w-12 items-center justify-center border-r border-line text-lg transition-colors hover:text-white"
+		>
+			<i class={link.icon}></i>
+		</a>
+	))}
+
+	<a
+		href={site.github.url}
+		target="_blank"
+		rel="noopener noreferrer"
+		aria-label="GitHub"
+		class="ml-auto flex items-center gap-2 border-l border-line px-4 transition-colors hover:text-white lg:px-6"
+	>
+		<span class="hidden md:inline">@{site.github.username}</span>
+		<i class="ri-github-fill text-lg"></i>
+	</a>
+</footer>

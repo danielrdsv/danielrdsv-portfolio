@@ -1,0 +1,123 @@
+---
+import "../styles/global.css";
+import "remixicon/fonts/remixicon.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { site, socialLinks } from "../data/site";
+
+interface Props {
+	title?: string;
+	description?: string;
+	noindex?: boolean;
+	profile?: boolean;
+}
+
+const {
+	title = site.name,
+	description = `${site.name} — ${site.role}`,
+	noindex = false,
+	profile = false,
+} = Astro.props;
+
+const pathname = Astro.url.pathname.replace(/\/?$/, "/");
+const canonical =
+	Astro.site && !noindex
+		? new URL(pathname, Astro.site)
+		: undefined;
+const shareImage = canonical ? new URL("/og-image.png", canonical) : undefined;
+const shareImageAlt = `${site.name}, ${site.role}`;
+const profileData =
+	profile && canonical
+		? {
+				"@context": "https://schema.org",
+				"@type": "ProfilePage",
+				url: canonical.href,
+				mainEntity: {
+					"@type": "Person",
+					"@id": new URL("/#person", canonical).href,
+					name: site.name,
+					jobTitle: site.role,
+					description,
+					url: canonical.href,
+					sameAs: [
+						site.github.url,
+						...socialLinks.map(({ href }) => href),
+					],
+				},
+			}
+		: undefined;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="description" content={description} />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="theme-color" content="#020618" />
+		{!canonical && <meta name="robots" content="noindex" />}
+		{canonical && shareImage && (
+			<>
+				<link rel="canonical" href={canonical.href} />
+				<meta
+					property="og:type"
+					content={profile ? "profile" : "website"}
+				/>
+				<meta property="og:site_name" content={site.name} />
+				<meta property="og:title" content={title} />
+				<meta property="og:description" content={description} />
+				<meta property="og:url" content={canonical.href} />
+				<meta property="og:image" content={shareImage.href} />
+				<meta property="og:image:type" content="image/png" />
+				<meta property="og:image:width" content="1200" />
+				<meta property="og:image:height" content="630" />
+				<meta property="og:image:alt" content={shareImageAlt} />
+				<meta name="twitter:card" content="summary_large_image" />
+				<meta name="twitter:image:alt" content={shareImageAlt} />
+			</>
+		)}
+		{profileData && (
+			<script
+				is:inline
+				type="application/ld+json"
+				set:html={JSON.stringify(profileData).replace(/</g, "\\u003c")}
+			/>
+		)}
+		<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+		<link
+			rel="apple-touch-icon"
+			href="/apple-touch-icon.png"
+			sizes="180x180"
+		/>
+		<meta name="generator" content={Astro.generator} />
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;450;500&display=swap"
+			rel="stylesheet"
+		/>
+		<title>{title}</title>
+	</head>
+	<body>
+		<div class="h-dvh p-3 md:p-6 lg:p-10">
+			<div class="relative flex h-full flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-[0_30px_80px_-20px_rgba(0,0,0,0.6)]">
+				<a
+					href="#main-content"
+					class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-deep focus:px-4 focus:py-2 focus:text-white"
+				>
+					Skip to content
+				</a>
+				<Header />
+				<main
+					id="main-content"
+					tabindex="-1"
+					class="relative flex min-h-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
+				>
+					<slot />
+				</main>
+				<Footer />
+			</div>
+		</div>
+	</body>
+</html>

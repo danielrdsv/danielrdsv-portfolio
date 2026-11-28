@@ -1,11 +1,86 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../data/site';
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<BaseLayout
+	title={`${site.name} | ${site.role}`}
+	description={`${site.name} is a frontend developer in Plovdiv, Bulgaria, building responsive interfaces with React and TypeScript, with experience in Next.js and PostgreSQL.`}
+>
+	<section class="relative flex flex-1 flex-col overflow-x-hidden lg:overflow-y-auto">
+		<div aria-hidden="true" class="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+			<div class="absolute top-[8%] right-[18%] size-[420px] rounded-full bg-green/35 blur-[120px]"></div>
+			<div class="absolute right-[2%] bottom-[2%] size-[420px] rounded-full bg-indigo-deep/45 blur-[120px]"></div>
+		</div>
+
+		<div class="relative mx-auto my-auto w-full max-w-6xl px-7 py-12 lg:px-12 lg:py-6">
+			<div>
+				<p class="relative text-lg text-white"><span data-intro-line>Hi all. I am</span></p>
+				<h1 class="relative mt-2 text-4xl leading-tight wrap-anywhere text-white sm:text-5xl xl:text-6xl">
+					<span data-intro-line>{site.name}</span>
+				</h1>
+				<p class="relative mt-2 text-xl text-green md:text-2xl lg:text-indigo xl:text-3xl">
+					<span data-intro-line>&gt; {site.role}<span aria-hidden="true" class="ml-1 inline-block w-3 bg-current align-middle">&nbsp;</span></span>
+				</p>
+
+				<div class="mt-16 space-y-2.5 lg:mt-12 xl:mt-20">
+					<p>// find my profile on Github:</p>
+					<p class="break-words">
+						<span class="text-indigo">const</span>
+						<span class="text-green">githubLink</span>
+						<span class="text-white">=</span>
+						<a
+							href={site.github.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-salmon underline underline-offset-4 transition-colors hover:text-white"
+						>
+							"{site.github.url}"
+						</a>
+					</p>
+				</div>
+			</div>
+		</div>
+	</section>
+</BaseLayout>
+
+<script>
+	const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+	if (!reducedMotion.matches) {
+		const characterDelay = 35;
+		const linePause = 140;
+		let nextLineStart = 0;
+		const lines = [...document.querySelectorAll<HTMLElement>('[data-intro-line]')].map((source) => {
+			const characters = Array.from((source.textContent ?? '').trim());
+			const start = nextLineStart;
+			nextLineStart += characters.length * characterDelay + linePause;
+
+			const preview = document.createElement('span');
+			preview.className = 'pointer-events-none absolute inset-0 select-none';
+			preview.setAttribute('aria-hidden', 'true');
+			source.after(preview);
+			source.classList.add('opacity-0');
+			return { source, preview, characters, start };
+		});
+
+		const startedAt = performance.now();
+		const type = (now: number) => {
+			let pending = false;
+			for (const { source, preview, characters, start } of lines) {
+				if (!preview.isConnected) continue;
+				const count = Math.max(0, Math.floor((now - startedAt - start) / characterDelay) + 1);
+				if (count >= characters.length || reducedMotion.matches) {
+					source.classList.remove('opacity-0');
+					preview.remove();
+				} else {
+					const text = characters.slice(0, count).join('');
+					if (preview.textContent !== text) preview.textContent = text;
+					pending = true;
+				}
+			}
+			if (pending) requestAnimationFrame(type);
+		};
+		requestAnimationFrame(type);
+	}
+</script>

@@ -1,0 +1,221 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SidebarSection from '../components/ui/SidebarSection.astro';
+import TabBar from '../components/ui/TabBar.astro';
+import CodeBlock from '../components/ui/CodeBlock.astro';
+import ContactList from '../components/ContactList.astro';
+import { site, socialLinks } from '../data/site';
+import { highlight } from '../lib/code';
+
+const elsewhere = [{ label: 'GitHub', href: site.github.url }, ...socialLinks];
+
+const fields = [
+	{ id: 'name', label: '_name:', type: 'text', autocomplete: 'name' },
+	{ id: 'email', label: '_email:', type: 'email', autocomplete: 'email' },
+	{ id: 'message', label: '_message:', type: 'textarea', autocomplete: 'off' },
+] as const;
+
+const today = new Date().toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+const property = (key: string, value: string) =>
+	`  <span class="text-green">${key}</span>: <span class="text-salmon">"<span data-preview="${key}">${value}</span>"</span>,`;
+
+const previewLines = [
+	highlight(`const button = document.querySelector('#sendBtn');`),
+	'',
+	highlight('const message = {'),
+	property('name', ''),
+	property('email', ''),
+	property('message', ''),
+	property('date', today).replace(/,$/, ''),
+	'}',
+	'',
+	highlight(`button.addEventListener('click', () => {`),
+	highlight('  window.location.href = createMailto(message);'),
+	'})',
+];
+---
+
+<BaseLayout
+	title={`Contact ${site.name} | Frontend Developer`}
+	description={`Contact ${site.name}, a frontend developer in Plovdiv, Bulgaria. Get in touch by email or phone, or connect on LinkedIn.`}
+>
+	<div class="flex flex-1 flex-col lg:min-h-0 lg:flex-row">
+		<aside class="shrink-0 border-line lg:w-72 lg:overflow-y-auto lg:border-r">
+			<h1 class="px-7 py-6 text-white lg:sr-only">Contact me</h1>
+
+			<SidebarSection title="contacts">
+				<ContactList />
+			</SidebarSection>
+
+			<SidebarSection title="find-me-also-in">
+				<ul class="space-y-2 px-4">
+					{elsewhere.map((link) => (
+						<li>
+							<a
+								href={link.href}
+								target="_blank"
+								rel="noopener noreferrer"
+								class="flex items-center gap-2.5 transition-colors hover:text-white"
+							>
+								<i class="ri-external-link-line"></i>
+								{link.label}
+							</a>
+						</li>
+					))}
+				</ul>
+			</SidebarSection>
+		</aside>
+
+		<section class="flex min-w-0 flex-1 flex-col lg:min-h-0">
+			<TabBar>
+				<div class="tab">
+					<span>contacts</span>
+					<a href="/" aria-label="Close tab" class="transition-colors hover:text-white">
+						<i class="ri-close-line"></i>
+					</a>
+				</div>
+			</TabBar>
+
+			<div class="grid flex-1 lg:min-h-0 lg:grid-cols-2">
+				<div class="flex justify-center px-7 py-10 lg:overflow-y-auto lg:border-r lg:border-line lg:px-12 lg:py-20">
+					<form data-contact-form hidden class="w-full max-w-sm space-y-6">
+						{fields.map((field) => (
+							<div class="space-y-2.5">
+								<label for={field.id} class="block">{field.label}</label>
+								<div class="relative">
+									{field.type === 'textarea' ? (
+										<textarea
+											id={field.id}
+											name={field.id}
+											rows="6"
+											required
+											aria-describedby={`${field.id}-error`}
+											class="field peer resize-none pr-10"
+										></textarea>
+									) : (
+										<input
+											id={field.id}
+											name={field.id}
+											type={field.type}
+											autocomplete={field.autocomplete}
+											required
+											aria-describedby={`${field.id}-error`}
+											class="field peer pr-10"
+										/>
+									)}
+									<i class="ri-error-warning-fill pointer-events-none absolute top-2.5 right-3 hidden text-salmon peer-aria-[invalid=true]:block"></i>
+								</div>
+								<p id={`${field.id}-error`} data-error-for={field.id} class="min-h-4 text-xs text-salmon"></p>
+							</div>
+						))}
+
+						<button type="submit" class="btn">Open email app</button>
+					</form>
+
+					<noscript>
+						<p>Email me at <a class="whitespace-nowrap text-[13px] text-white underline" href={`mailto:${site.email}`}>{site.email}</a>.</p>
+					</noscript>
+
+					<div data-contact-thanks hidden class="self-center text-center">
+						<h2 data-contact-status tabindex="-1" class="text-2xl text-white">Message ready to send</h2>
+						<p class="mx-auto mt-4 max-w-xs leading-relaxed">
+							Send your message from your email app. If it didn’t open, you can edit your message and try again.
+						</p>
+						<div class="mt-8 flex flex-wrap justify-center gap-3">
+							<button type="button" data-contact-edit class="btn">Edit message</button>
+							<button type="button" data-contact-reset class="btn">Start a new message</button>
+						</div>
+					</div>
+				</div>
+
+				<div class="hidden overflow-y-auto px-8 py-20 lg:block xl:px-12">
+					<CodeBlock lines={previewLines} />
+				</div>
+			</div>
+		</section>
+	</div>
+</BaseLayout>
+
+<script>
+	import { site } from '../data/site';
+
+	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+	const thanks = document.querySelector<HTMLElement>('[data-contact-thanks]');
+
+	const MESSAGES = {
+		name: 'Please tell me your name',
+		email: 'Enter a valid email address',
+		message: "Message can't be empty",
+	} as const;
+
+	type FieldName = keyof typeof MESSAGES;
+	const FIELD_NAMES = Object.keys(MESSAGES) as FieldName[];
+
+	if (form && thanks) {
+		const status = thanks.querySelector<HTMLElement>('[data-contact-status]');
+		const input = (name: FieldName) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
+
+		const validate = (name: FieldName) => {
+			const element = input(name);
+			const value = element.value.trim();
+			const valid = name === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) : value.length > 0;
+			element.setAttribute('aria-invalid', String(!valid));
+			const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
+			if (error) error.textContent = valid ? '' : MESSAGES[name];
+			return valid;
+		};
+
+		const updatePreview = (name: FieldName) => {
+			const target = document.querySelector<HTMLElement>(`[data-preview="${name}"]`);
+			if (target) target.textContent = input(name).value;
+		};
+
+		FIELD_NAMES.forEach((name) => {
+			const element = input(name);
+			element.addEventListener('input', () => {
+				updatePreview(name);
+				if (element.getAttribute('aria-invalid') === 'true') validate(name);
+			});
+			element.addEventListener('blur', () => {
+				if (element.value) validate(name);
+			});
+		});
+
+		form.addEventListener('submit', (event) => {
+			event.preventDefault();
+			const results = FIELD_NAMES.map(validate);
+			if (results.includes(false)) {
+				input(FIELD_NAMES[results.indexOf(false)]).focus();
+				return;
+			}
+
+			const name = input('name').value.trim();
+			const subject = encodeURIComponent(`Portfolio contact from ${name}`);
+			const body = encodeURIComponent(`${input('message').value.trim()}\n\n— ${name} (${input('email').value.trim()})`);
+			form.hidden = true;
+			thanks.hidden = false;
+			status?.focus();
+			window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+		});
+
+		const showForm = () => {
+			thanks.hidden = true;
+			form.hidden = false;
+			input('name').focus();
+		};
+
+		thanks.querySelector('[data-contact-edit]')?.addEventListener('click', showForm);
+		thanks.querySelector('[data-contact-reset]')?.addEventListener('click', () => {
+			form.reset();
+			FIELD_NAMES.forEach((name) => {
+				input(name).removeAttribute('aria-invalid');
+				updatePreview(name);
+			});
+			form.querySelectorAll<HTMLElement>('[data-error-for]').forEach((error) => (error.textContent = ''));
+			showForm();
+		});
+
+		form.noValidate = true;
+		form.hidden = false;
+	}
+</script>

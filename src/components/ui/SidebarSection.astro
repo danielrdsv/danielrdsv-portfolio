@@ -1,0 +1,22 @@
+---
+interface Props {
+	title: string;
+	open?: boolean;
+	class?: string;
+	[key: `data-${string}`]: string | boolean | undefined;
+}
+
+const { title, open = true, class: className, ...attrs } = Astro.props;
+---
+
+<details open={open} class:list={['group border-b border-line', className]} {...attrs}>
+	<summary
+		class="flex h-10 cursor-pointer list-none items-center gap-2 px-4 text-white select-none group-open:border-b group-open:border-line hover:bg-white/[0.02] max-lg:bg-line [&::-webkit-details-marker]:hidden"
+	>
+		<i class="ri-arrow-down-s-fill -rotate-90 text-lg transition-transform duration-200 group-open:rotate-0"></i>
+		{title}
+	</summary>
+	<div class="py-3">
+		<slot />
+	</div>
+</details>
