@@ -25,15 +25,15 @@ npm.cmd run preview
 
 Builds without `SITE_URL` are suitable for previews and include `noindex`. A production build includes canonical URLs, sharing metadata, `robots.txt`, and `sitemap.xml`. The Projects page stays out of the sitemap and search indexing while it has no published projects.
 
-### Cloudflare Pages contact form
+### Cloudflare Workers contact form
 
-Enable Cloudflare Email Sending for `danielradoslavov.dev` and verify the portfolio contact email under Destination Addresses. In the Pages project's **Settings → Variables and Secrets**, add `CLOUDFLARE_ACCOUNT_ID` as a variable and `CLOUDFLARE_EMAIL_API_TOKEN` as a secret with Email Sending write permission. Set them for Production and redeploy through the Pages Git integration or Wrangler so `/api/contact` is available.
+Enable Cloudflare Email Sending for `danielradoslavov.dev` and verify the portfolio contact email under Destination Addresses. Workers Builds runs `npm run build` and `npx wrangler deploy` from the repository root. `wrangler.jsonc` configures the Worker, static assets, and the `EMAIL` binding, which is restricted to the verified inbox. The binding authenticates email sending through the Worker.
 
-For local email delivery, set those two values in a `.dev.vars` file at the repository root. `npm run dev` starts Astro only. To run the Pages Function alongside the built site in PowerShell, use both commands below and open `http://localhost:8788/contact-me/`.
+To test the built site and its contact route in PowerShell, run both commands below and open `http://localhost:8787/contact-me/`. Wrangler simulates email sending locally.
 
 ```powershell
 npm.cmd run build
-npx.cmd wrangler pages dev dist
+npx.cmd wrangler dev
 ```
 
 ## Launch checks
