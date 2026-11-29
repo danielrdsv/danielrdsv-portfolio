@@ -6,6 +6,7 @@ import CodeBlock from '../components/ui/CodeBlock.astro';
 import ContactList from '../components/ContactList.astro';
 import { site, socialLinks } from '../data/site';
 import { highlight } from '../lib/code';
+import { contactEmailPattern, contactLimits } from '../lib/contact';
 
 const elsewhere = [{ label: 'GitHub', href: site.github.url }, ...socialLinks];
 
@@ -20,7 +21,7 @@ const property = (key: string, value: string) =>
 	`  <span class="text-green">${key}</span>: <span class="text-salmon">"<span data-preview="${key}">${value}</span>"</span>,`;
 
 const previewLines = [
-	highlight(`const button = document.querySelector('#sendBtn');`),
+	highlight(`const form = document.querySelector('form');`),
 	'',
 	highlight('const message = {'),
 	property('name', ''),
@@ -29,8 +30,9 @@ const previewLines = [
 	property('date', today).replace(/,$/, ''),
 	'}',
 	'',
-	highlight(`button.addEventListener('click', () => {`),
-	highlight('  window.location.href = createMailto(message);'),
+	highlight(`form.addEventListener('submit', async (event) => {`),
+	highlight('  event.preventDefault();'),
+	highlight('  await sendMessage(message);'),
 	'})',
 ];
 ---
@@ -88,6 +90,7 @@ const previewLines = [
 											id={field.id}
 											name={field.id}
 											rows="6"
+											maxlength={contactLimits[field.id]}
 											required
 											aria-describedby={`${field.id}-error`}
 											class="field peer resize-none pr-10"
@@ -98,6 +101,7 @@ const previewLines = [
 											name={field.id}
 											type={field.type}
 											autocomplete={field.autocomplete}
+											maxlength={contactLimits[field.id]}
 											required
 											aria-describedby={`${field.id}-error`}
 											class="field peer pr-10"
@@ -109,7 +113,12 @@ const previewLines = [
 							</div>
 						))}
 
-						<button type="submit" class="btn">Open email app</button>
+						<div hidden>
+							<label for="website">Leave this field empty</label>
+							<input id="website" name="website" type="text" tabindex="-1" autocomplete="off" />
+						</div>
+						<button type="submit" class="btn" data-contact-submit>Send message</button>
+						<p data-contact-error role="status" class="text-sm text-salmon" hidden></p>
 					</form>
 
 					<noscript>
@@ -117,12 +126,8 @@ const previewLines = [
 					</noscript>
 
 					<div data-contact-thanks hidden class="self-center text-center">
-						<h2 data-contact-status tabindex="-1" class="text-2xl text-white">Message ready to send</h2>
-						<p class="mx-auto mt-4 max-w-xs leading-relaxed">
-							Send your message from your email app. If it didn’t open, you can edit your message and try again.
-						</p>
+						<h2 data-contact-status tabindex="-1" class="text-2xl text-white">Message sent</h2>
 						<div class="mt-8 flex flex-wrap justify-center gap-3">
-							<button type="button" data-contact-edit class="btn">Edit message</button>
 							<button type="button" data-contact-reset class="btn">Start a new message</button>
 						</div>
 					</div>
@@ -137,10 +142,12 @@ const previewLines = [
 </BaseLayout>
 
 <script>
-	import { site } from '../data/site';
+	import { contactEmailPattern, contactLimits } from '../lib/contact';
 
 	const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
 	const thanks = document.querySelector<HTMLElement>('[data-contact-thanks]');
+	const submit = form?.querySelector<HTMLButtonElement>('[data-contact-submit]');
+	const sendError = form?.querySelector<HTMLElement>('[data-contact-error]');
 
 	const MESSAGES = {
 		name: 'Please tell me your name',
@@ -151,17 +158,18 @@ const previewLines = [
 	type FieldName = keyof typeof MESSAGES;
 	const FIELD_NAMES = Object.keys(MESSAGES) as FieldName[];
 
-	if (form && thanks) {
+	if (form && thanks && submit && sendError) {
 		const status = thanks.querySelector<HTMLElement>('[data-contact-status]');
 		const input = (name: FieldName) => form.elements.namedItem(name) as HTMLInputElement | HTMLTextAreaElement;
 
 		const validate = (name: FieldName) => {
 			const element = input(name);
 			const value = element.value.trim();
-			const valid = name === 'email' ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) : value.length > 0;
+			const tooLong = element.value.length > contactLimits[name];
+			const valid = !tooLong && (name === 'email' ? contactEmailPattern.test(value) : value.length > 0);
 			element.setAttribute('aria-invalid', String(!valid));
 			const error = form.querySelector<HTMLElement>(`[data-error-for="${name}"]`);
-			if (error) error.textContent = valid ? '' : MESSAGES[name];
+			if (error) error.textContent = tooLong ? `Use ${contactLimits[name]} characters or fewer` : valid ? '' : MESSAGES[name];
 			return valid;
 		};
 
@@ -181,21 +189,35 @@ const previewLines = [
 			});
 		});
 
-		form.addEventListener('submit', (event) => {
+		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
+			if (submit.disabled) return;
+			sendError.hidden = true;
 			const results = FIELD_NAMES.map(validate);
 			if (results.includes(false)) {
 				input(FIELD_NAMES[results.indexOf(false)]).focus();
 				return;
 			}
 
-			const name = input('name').value.trim();
-			const subject = encodeURIComponent(`Portfolio contact from ${name}`);
-			const body = encodeURIComponent(`${input('message').value.trim()}\n\n— ${name} (${input('email').value.trim()})`);
-			form.hidden = true;
-			thanks.hidden = false;
-			status?.focus();
-			window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+			submit.disabled = true;
+			submit.textContent = 'Sending…';
+			try {
+				const response = await fetch('/api/contact', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(Object.fromEntries(new FormData(form))),
+				});
+				if (response.status !== 204) throw new Error('Contact submission failed');
+				form.hidden = true;
+				thanks.hidden = false;
+				status?.focus();
+			} catch {
+				sendError.hidden = false;
+				sendError.textContent = 'Could not send your message. Try again or email me directly.';
+			} finally {
+				submit.disabled = false;
+				submit.textContent = 'Send message';
+			}
 		});
 
 		const showForm = () => {
@@ -204,7 +226,6 @@ const previewLines = [
 			input('name').focus();
 		};
 
-		thanks.querySelector('[data-contact-edit]')?.addEventListener('click', showForm);
 		thanks.querySelector('[data-contact-reset]')?.addEventListener('click', () => {
 			form.reset();
 			FIELD_NAMES.forEach((name) => {
